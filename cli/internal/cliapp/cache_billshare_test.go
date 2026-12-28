@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 )
 
 // TestCacheJSONComputesClaudeCodeBillShareAndWarmBreaks verifies that
@@ -28,7 +29,11 @@ func TestCacheJSONComputesClaudeCodeBillShareAndWarmBreaks(t *testing.T) {
 	}
 
 	var out, errOut bytes.Buffer
-	code := Run([]string{"cache", "--json"}, &out, &errOut, Env{HomeDir: home})
+	// Now is pinned to dashboardGoldenNow (2026-10-14) so the fixture's
+	// 2026-10-11 rows stay inside the default 7-day window regardless of
+	// the real wall clock (card: "ats tests cliapp rouges (fixtures
+	// datees)").
+	code := Run([]string{"cache", "--json"}, &out, &errOut, Env{HomeDir: home, Now: func() time.Time { return dashboardGoldenNow }})
 	if code != 0 {
 		t.Fatalf("exit code = %d, want 0 (stderr: %s)", code, errOut.String())
 	}

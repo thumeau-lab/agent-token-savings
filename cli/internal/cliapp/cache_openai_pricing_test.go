@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	_ "modernc.org/sqlite"
 )
@@ -125,7 +126,10 @@ func TestCacheJSONCopilotPricedModelHasUSDNote(t *testing.T) {
 	writeCopilotFixtureSingleOpenAIModel(t, home)
 
 	var out, errOut bytes.Buffer
-	code := Run([]string{"cache", "copilot", "--json", "--days", "30"}, &out, &errOut, Env{HomeDir: home})
+	// Now is pinned to dashboardGoldenNow (2026-10-14) so the fixture's
+	// 2026-10-14 rows stay inside the --days 30 window regardless of the
+	// real wall clock (card: "ats tests cliapp rouges (fixtures datees)").
+	code := Run([]string{"cache", "copilot", "--json", "--days", "30"}, &out, &errOut, Env{HomeDir: home, Now: func() time.Time { return dashboardGoldenNow }})
 	if code != 0 {
 		t.Fatalf("exit code = %d, want 0 (stderr: %s)", code, errOut.String())
 	}
